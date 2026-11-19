@@ -1,0 +1,4 @@
+mysql
+
+//新規ユーザ
+CREATE USER 'game_user'@'%' IDENTIFIED BY 'data';
