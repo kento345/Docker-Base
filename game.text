@@ -1,4 +1,45 @@
 mysql
+//User参照
+select user,host from mysql.user;
 
-//新規ユーザ
+//新規ユーザ(mysqlのrootで作成)
 CREATE USER 'game_user'@'%' IDENTIFIED BY 'data';
+//権限
+GRANT ALL PRIVILEGES ON *.* TO 'game_user'@'%';
+//ユーザログイン
+mysql -ugame_user -p
+//データベース参照
+show databases;
+//存在してたら消去
+DROP DATABASE IF EXISTS game_db;
+//データベース作成,使用
+CREATE DATABASE IF NOT EXISTS game_db;
+use game_db;
+-----ユーザ情報-----
+//テーブル参照
+show tables;
+//新規テーブル作成
+DROP TABLE IF EXISTS user_table;
+CREATE TABLE IF NOT EXISTS user_table(id INT PRIMARY KEY,name VARCHAR(255));
+//カラム変更
+ALTER TABLE user_table MODIFY COLUMN id INT NOT NULL AUTO_INCREMENT;
+//テーブルのカラムを確認
+DESC user_table;
+//テーブルのデータ全消去
+DELETE FROM user_item_table;
+DELETE FROM user_table;
+//インクリメント初期化
+ALTER TABLE user_table AUTO_INCREMENT = 1;
+//テーブルの中身参照
+select * from user_table;
+
+-----アイテム情報-----
+//テーブル作成
+DROP TABLE IF EXISTS item_table;
+CREATE TABLE IF NOT EXISTS item_table(id INT PRIMARY KEY AUTO_INCREMENT,name VARCHAR(255));
+
+-----ユーザアイテム情報-----
+//テーブルの作成
+DROP TABLE IF EXISTS user_item_table;
+CREATE TABLE IF NOT EXISTS user_item_table(user_id INT NOT NULL,item_id INT NOT NULL,quantity INT NOT NULL DEFAULT 0,PRIMARY KEY (user_id,item_id),FOREIGN KEY(user_id) REFERENCES user_table(id),    FOREIGN KEY (item_id) REFERENCES item_table(id)
+);

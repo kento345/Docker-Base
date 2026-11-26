@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/db.php';
 
 session_start();
 
@@ -14,16 +15,34 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     }else if(mb_strlen($userName) > 20){
         $error = 'ユーザ名は20十文字以内で入力してください。';
     }else{
-        $_SESSION['user'] =[
-            'name' => $userName,
+    try{
+        $statement = $pdo->prepare('SELECT id FROM user_table WHERE name = :name LIMIT 1');
+        $statement->execute(['name' => $userName]);
+        $userId = $statement->fetchColumn();
+
+        if($userId === false){
+            $insert = $pdo->prepare(
+                'INSERT INTO user_table (name) VALUES (:name)'
+            );
+            $insert->execute(['name' => $userName]);
+            $userId = $pdo->lastInsertId();
+        }
+    }catch(PDOException $exception){
+        error_log('Failed to register user name: ' . $exception->getMessage());
+        $error = 'ユーザ名の登録に失敗しました。';
+    }
+
+    if($error === ''){
+        $_SESSION['user'] = [
+        'id' => (int)$userId,    
+        'name' => $userName,
         ];
 
         session_regenerate_id(true);
-
-
         header('Location: main.php');
         exit;
     }
+   }
 }
 ?>
 <!doctype html>
