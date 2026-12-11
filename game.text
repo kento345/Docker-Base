@@ -43,3 +43,16 @@ CREATE TABLE IF NOT EXISTS item_table(id INT PRIMARY KEY AUTO_INCREMENT,name VAR
 DROP TABLE IF EXISTS user_item_table;
 CREATE TABLE IF NOT EXISTS user_item_table(user_id INT NOT NULL,item_id INT NOT NULL,quantity INT NOT NULL DEFAULT 0,PRIMARY KEY (user_id,item_id),FOREIGN KEY(user_id) REFERENCES user_table(id),    FOREIGN KEY (item_id) REFERENCES item_table(id)
 );
+
+//所持ラン表示SQL
+SELECT
+    u.name AS user_name,
+    i.name AS item_name,
+    ui.quantity
+FROM user_item_table ui
+
+INNER JOIN user_table u
+    ON ui.user_id = u.id
+
+INNER JOIN item_table i
+    ON ui.item_id = i.id;

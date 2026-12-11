@@ -8,6 +8,7 @@ $error = '';
 $userName = '';
 
 if($_SERVER['REQUEST_METHOD'] === 'POST'){
+    //inputのnameを保存
     $userName = trim((string)($_POST['name'] ?? ''));
 
     if($userName === ''){
